@@ -180,3 +180,13 @@ export function CloseIcon(props: IconProps) {
     </BaseIcon>
   );
 }
+
+/** Meme trace que l'icone "quiz" de resource-icon.tsx (point d'interrogation cercle). */
+export function QuizIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 3.8M12 17h.01" />
+    </BaseIcon>
+  );
+}

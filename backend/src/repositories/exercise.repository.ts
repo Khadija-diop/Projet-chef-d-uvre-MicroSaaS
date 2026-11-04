@@ -26,3 +26,18 @@ export function findExerciseCompletionsByUserId(userId: string) {
     select: { exercise: { select: { moduleId: true } } },
   });
 }
+
+// --- Administration : tous statuts de publication confondus ---
+
+export function findExerciseForAdmin(moduleId: string) {
+  return prisma.exercise.findUnique({ where: { moduleId } });
+}
+
+/** Met a jour l'exercice en place (les reponses deja soumises sont conservees) ou le cree. */
+export function upsertExercise(moduleId: string, data: { prompt: string; modelAnswer: string }) {
+  return prisma.exercise.upsert({
+    where: { moduleId },
+    create: { ...data, module: { connect: { id: moduleId } } },
+    update: data,
+  });
+}

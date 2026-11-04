@@ -253,3 +253,45 @@ export function updateAdminResource(moduleId: string, resourceId: string, input:
 export function deleteAdminResource(moduleId: string, resourceId: string) {
   return request<void>(`/api/admin/modules/${moduleId}/resources/${resourceId}`, { method: "DELETE" });
 }
+
+// --- Administration du quiz et de l'exercice d'un module ---
+
+export type AdminQuizChoice = { id: string; label: string; isCorrect: boolean; displayOrder: number };
+
+export type AdminQuiz = {
+  id: string;
+  questions: Array<{ id: string; prompt: string; displayOrder: number; choices: AdminQuizChoice[] }>;
+};
+
+export type AdminExercise = { id: string; prompt: string; modelAnswer: string };
+
+export type AdminEvaluation = {
+  module: { id: string; title: string };
+  quiz: AdminQuiz | null;
+  exercise: AdminExercise | null;
+};
+
+/** Le quiz est envoye en entier ; l'ordre d'affichage suit la position dans les tableaux. */
+export type QuizInput = {
+  questions: Array<{ prompt: string; choices: Array<{ label: string; isCorrect: boolean }> }>;
+};
+
+export type ExerciseInput = { prompt: string; modelAnswer: string };
+
+export function getAdminEvaluation(moduleId: string) {
+  return request<AdminEvaluation>(`/api/admin/modules/${moduleId}/evaluation`);
+}
+
+export function saveAdminQuiz(moduleId: string, input: QuizInput) {
+  return request<AdminQuiz>(`/api/admin/modules/${moduleId}/quiz`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}
+
+export function saveAdminExercise(moduleId: string, input: ExerciseInput) {
+  return request<AdminExercise>(`/api/admin/modules/${moduleId}/exercise`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+}

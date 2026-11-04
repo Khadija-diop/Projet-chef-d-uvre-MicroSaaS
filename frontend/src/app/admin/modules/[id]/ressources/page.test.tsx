@@ -77,7 +77,7 @@ describe("Page ressources d'un module (admin)", () => {
     render(<AdminModuleResourcesPage />);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Ressources   Git essentiel" }),
+      await screen.findByRole("heading", { level: 1, name: "Ressources Git essentiel" }),
     ).toBeInTheDocument();
     expect(screen.getByText("2 ressources associées à ce module.")).toBeInTheDocument();
 

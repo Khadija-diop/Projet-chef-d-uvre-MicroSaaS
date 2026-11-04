@@ -1,6 +1,7 @@
 import { Router } from "express";
 
 import { requireAdmin, requireAuth } from "../middlewares/auth.js";
+import { adminEvaluationRouter } from "./adminEvaluation.routes.js";
 import { adminModuleRouter } from "./adminModule.routes.js";
 import { adminResourceRouter } from "./adminResource.routes.js";
 import { authRouter } from "./auth.routes.js";
@@ -20,6 +21,7 @@ router.use("/api/modules", moduleRouter);
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
 adminRouter.use("/modules/:id/resources", adminResourceRouter);
+adminRouter.use("/modules/:id", adminEvaluationRouter);
 adminRouter.use("/modules", adminModuleRouter);
 router.use("/api/admin", adminRouter);
 

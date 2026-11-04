@@ -9,7 +9,7 @@ import { useAsyncData } from "@/lib/use-async-data";
 
 import { FocusHeading } from "../../focus-heading";
 import { AppShell } from "../../parcours/app-shell";
-import { EditIcon, EyeIcon, EyeOffIcon, ListIcon, PlusIcon } from "../../parcours/icons";
+import { EditIcon, EyeIcon, EyeOffIcon, ListIcon, PlusIcon, QuizIcon } from "../../parcours/icons";
 import parcoursStyles from "../../parcours/parcours.module.css";
 import styles from "../admin.module.css";
 import { PUBLICATION_META, PublicationBadge } from "../publication-badge";
@@ -122,6 +122,14 @@ export default function AdminModulesPage() {
                         >
                           <ListIcon className={styles.actionIcon} />
                           Ressources ({module.resourceCount})
+                        </Link>
+                        <Link
+                          href={`/admin/modules/${module.id}/evaluation`}
+                          className={styles.btnGhost}
+                          aria-label={`Quiz et exercice de « ${module.title} »`}
+                        >
+                          <QuizIcon className={styles.actionIcon} />
+                          Quiz & exercice
                         </Link>
                         <button
                           type="button"
