@@ -612,7 +612,7 @@ const exercises: Record<keyof typeof lessons, ExerciseSeed> = {
     prompt:
       "Dans ce code : `app.innerHTML = \"Bienvenue \" + userInput;` quelle vulnerabilite cela introduit-il, et comment ce projet evite-t-il ce probleme dans ses propres pages (regarde comment `lesson-content.tsx` affiche du texte) ?",
     modelAnswer:
-      "C'est une faille XSS : si `userInput` contient du HTML/JavaScript, il serait execute dans le navigateur de la victime au lieu d'etre affiche comme texte. Ce projet laisse React afficher le texte via `{variable}` dans le JSX, ce qui echappe automatiquement le contenu — et `lesson-content.tsx` interprete seulement un format markdown-lite restreint, sans jamais utiliser `dangerouslySetInnerHTML`.",
+      "C'est une faille XSS : si `userInput` contient du HTML/JavaScript, il serait execute dans le navigateur de la victime au lieu d'etre affiche comme texte. Ce projet laisse React afficher le texte via `{variable}` dans le JSX, ce qui echappe automatiquement le contenu   et `lesson-content.tsx` interprete seulement un format markdown-lite restreint, sans jamais utiliser `dangerouslySetInnerHTML`.",
   },
   securiteDevops: {
     prompt:

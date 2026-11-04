@@ -39,4 +39,4 @@ _(À compléter une fois les retours collectés.)_
 
 ## 6. Rappel
 
-Les décisions déjà prises sur les points ouverts de `docs/SPECS.md` §10 (types de ressources, affichage de la progression, catégories de modules) sont des positions par défaut prises pour ne pas arriver sans réponse à la démo — elles restent révisables ici si un retour argumenté le justifie.
+Les décisions déjà prises sur les points ouverts de `docs/SPECS.md` §10 (types de ressources, affichage de la progression, catégories de modules) sont des positions par défaut prises pour ne pas arriver sans réponse à la démo   elles restent révisables ici si un retour argumenté le justifie.

@@ -11,7 +11,7 @@ Ce document compile et indexe l'ensemble des livrables produits durant la Phase 
 | Recherche JTBD (sources documentées) | [`recherche-jtbd.md`](recherche-jtbd.md) | fait |
 | Product Requirements Document | [`PRD.md`](PRD.md) | fait |
 
-Epic GitHub : [#1 Discovery & PRD](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/1) — fermé.
+Epic GitHub : [#1 Discovery & PRD](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/1)   fermé.
 
 ## 3. Étape B - Spécifications & architecture
 
@@ -22,7 +22,7 @@ Epic GitHub : [#1 Discovery & PRD](https://github.com/Khadija-diop/Projet-chef-d
 | Diagramme de cas d'utilisation UML | [`diagrams/use-case.png`](diagrams/use-case.png) | fait |
 | Diagramme de déploiement logique UML | [`diagrams/deployment.png`](diagrams/deployment.png) | fait |
 
-Epic GitHub : [#2 Specifications & architecture](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/2) — fermé.
+Epic GitHub : [#2 Specifications & architecture](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/2)   fermé.
 
 ## 4. Étape C - Modèle de données & maquettage
 
@@ -38,7 +38,7 @@ Epic GitHub : [#2 Specifications & architecture](https://github.com/Khadija-diop
 | Maquettes haute fidélité (Figma) | lien dans `DESIGN.md` §9 | fait |
 | Prototype interactif (Figma + version HTML locale) | lien dans `DESIGN.md` §9, secours `mes-guides/prototype.html` | fait |
 
-Epic GitHub : [#3 Etape C Modèle de données & maquettage](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/3) — fermé.
+Epic GitHub : [#3 Etape C Modèle de données & maquettage](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/3)   fermé.
 
 ## 5. Étape D - Pitch & Dossier
 
@@ -46,13 +46,13 @@ Epic GitHub : [#3 Etape C Modèle de données & maquettage](https://github.com/K
 | --- | --- | --- |
 | Présentation de synthèse pour le mentor | [`PRESENTATION-MENTOR.md`](PRESENTATION-MENTOR.md) / `.html` | fait |
 | Dossier final compilé | ce document | fait |
-| Script du pitch (10 min) | [`PITCH-SCRIPT.md`](PITCH-SCRIPT.md) | fait — **à transformer en support visuel** (voir note ci-dessous) |
+| Script du pitch (10 min) | [`PITCH-SCRIPT.md`](PITCH-SCRIPT.md) | fait   **à transformer en support visuel** (voir note ci-dessous) |
 | Support de pitch (slides) | `PITCH.pdf` | **fichier vide (placeholder), à produire avant la soutenance** à partir de `PITCH-SCRIPT.md` |
 | Script de démonstration du prototype | [`DEMO-SCRIPT.md`](DEMO-SCRIPT.md) | fait |
 | Collecte des retours mentor/pairs | [`RETOURS.md`](RETOURS.md) | **template prêt, à remplir lors des sessions réelles** |
 | Intégration des retours au dossier | idem, section « Synthèse et arbitrages » de `RETOURS.md` | **en attente de retours réels** |
 
-Epic GitHub : [#4 Etape D - Pitch & Dossier](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/4) — reste ouvert tant que les retours n'ont pas été collectés et intégrés.
+Epic GitHub : [#4 Etape D - Pitch & Dossier](https://github.com/Khadija-diop/Projet-chef-d-uvre-MicroSaaS/issues/4)   reste ouvert tant que les retours n'ont pas été collectés et intégrés.
 
 ## 6. Ce qui reste à faire avant la soutenance
 

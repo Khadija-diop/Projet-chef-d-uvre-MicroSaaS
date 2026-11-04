@@ -61,7 +61,7 @@ Pour la version Figma, le moodboard devra reunir :
 
 ## Étape A · Charte graphique
 
-### Design tokens — Parcours DevOps Guide
+### Design tokens   Parcours DevOps Guide
 
 Reprend la charte déjà posée dans le prototype (`docs/DESIGN.md`), formalisée en tokens et vérifiée RGAA 4.1 niveau AAA.
 

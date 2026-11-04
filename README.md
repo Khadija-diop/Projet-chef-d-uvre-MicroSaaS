@@ -1,6 +1,6 @@
 # Parcours DevOps Guide
 
-Projet de chef-d'oeuvre concu comme un **un site-lab pédagogique pour apprendre le DevOps en le pratiquant sur un vrai projet — celui-là même.
+Projet de chef-d'oeuvre concu comme un **un site-lab pédagogique pour apprendre le DevOps en le pratiquant sur un vrai projet   celui-là même.
 
 ## MicroSaaS de la Phase 1
 

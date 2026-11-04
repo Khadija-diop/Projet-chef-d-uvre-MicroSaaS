@@ -8,9 +8,9 @@ Déroulé écran par écran de la démonstration du prototype, prévu pour la s�
 
 | Support | Usage | Lien |
 | --- | --- | --- |
-| **Principal** — Figma, mode Present/Prototype | démo live, navigable au clic | voir `docs/DESIGN.md`  |
-| **Secours** — `mes-guides/prototype.html` | si Figma est indisponible (réseau, compte) | fichier local, ouvrir dans un navigateur avant la séance |
-| **Filet de sécurité** — captures d'écran | si aucun des deux ne fonctionne | à préparer : exporter 6 écrans clés depuis Figma en amont, les mettre dans un dossier local accessible hors-ligne |
+| **Principal**   Figma, mode Present/Prototype | démo live, navigable au clic | voir `docs/DESIGN.md`  |
+| **Secours**   `mes-guides/prototype.html` | si Figma est indisponible (réseau, compte) | fichier local, ouvrir dans un navigateur avant la séance |
+| **Filet de sécurité**   captures d'écran | si aucun des deux ne fonctionne | à préparer : exporter 6 écrans clés depuis Figma en amont, les mettre dans un dossier local accessible hors-ligne |
 
 **Avant la démo :** ouvrir les deux supports (Figma + `prototype.html`) dans des onglets séparés, testés au préalable sur la machine et le réseau qui serviront le jour J. Ne pas découvrir un problème de connexion pendant le pitch.
 
@@ -18,10 +18,10 @@ Déroulé écran par écran de la démonstration du prototype, prévu pour la s�
 
 | Étape | Écran | Action à l'écran | Ce qu'il faut dire |
 | --- | --- | --- | --- |
-| 1 | Accueil | arrivée sur la page publique | « Un·e visiteur·se arrive et comprend la promesse en quelques secondes » — pointer le hero et le CTA |
+| 1 | Accueil | arrivée sur la page publique | « Un·e visiteur·se arrive et comprend la promesse en quelques secondes »   pointer le hero et le CTA |
 | 2 | Connexion | se connecter | « Authentification simple, un compte suffit pour commencer » |
 | 3 | Liste des modules | consulter la liste, pointer la barre de progression globale | « Les modules publiés sont affichés dans leur ordre pédagogique, avec le statut de chacun » |
-| 4 | Détail d'un module | ouvrir un module (ex. Docker), montrer les ressources associées | « Chaque module a un objectif clair et des ressources de plusieurs types — article, vidéo, lien, check-list » |
+| 4 | Détail d'un module | ouvrir un module (ex. Docker), montrer les ressources associées | « Chaque module a un objectif clair et des ressources de plusieurs types   article, vidéo, lien, check-list » |
 | 5 | Marquer terminé | cliquer sur « Marquer comme terminé » | « L'apprenant·e valide son avancement en un clic » |
 | 6 | Progression mise à jour | retour sur la liste ou le tableau de progression | « La progression se met à jour immédiatement : nombre de modules terminés et pourcentage global » |
 
@@ -38,7 +38,7 @@ Déjà vérifiés sur `mes-guides/prototype.html` et à reproduire à l'identiqu
 - focus clavier visible, lien d'évitement, focus déplacé sur le `h1` à chaque changement d'écran
 - mises à jour de progression annoncées via une région `aria-live`
 
-## 5. Répétition — checklist avant le jour J
+## 5. Répétition   checklist avant le jour J
 
 - [ ] Tester le lien Figma en mode Présentation sur le réseau qui sera utilisé le jour de la soutenance
 - [ ] Ouvrir `mes-guides/prototype.html` en local et vérifier qu'il fonctionne hors-ligne

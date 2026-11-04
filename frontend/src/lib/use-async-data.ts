@@ -32,5 +32,6 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[], fall
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return { data, error };
+  // setData permet de refleter une modification locale (ex. ecriture admin) sans recharger.
+  return { data, error, setData };
 }

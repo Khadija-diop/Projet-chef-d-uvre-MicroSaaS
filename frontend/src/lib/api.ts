@@ -83,6 +83,38 @@ export type ProgressOverview = {
   modules: Array<{ id: string; title: string; displayOrder: number; status: ProgressStatus }>;
 };
 
+// --- Administration ---
+
+export type PublicationStatus = "draft" | "published" | "hidden";
+
+export type AdminModuleSummary = ModuleSummary & {
+  publicationStatus: PublicationStatus;
+  updatedAt: string;
+};
+
+export type AdminModuleListItem = AdminModuleSummary & {
+  resourceCount: number;
+};
+
+export type AdminModuleDetail = AdminModuleSummary & {
+  resources: ModuleResourceItem[];
+};
+
+export type ModuleInput = {
+  title: string;
+  shortDescription: string;
+  learningObjective: string;
+  displayOrder?: number;
+  publicationStatus: PublicationStatus;
+};
+
+export type ResourceInput = {
+  title: string;
+  content: string;
+  resourceType: ModuleResourceItem["resourceType"];
+  displayOrder?: number;
+};
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -178,4 +210,46 @@ export function setModuleProgress(moduleId: string, status: ProgressStatus) {
     method: "POST",
     body: JSON.stringify({ status }),
   });
+}
+
+// --- Administration (reserve au role admin, controle cote API) ---
+
+export function listAdminModules() {
+  return request<AdminModuleListItem[]>("/api/admin/modules");
+}
+
+export function getAdminModule(id: string) {
+  return request<AdminModuleDetail>(`/api/admin/modules/${id}`);
+}
+
+export function createAdminModule(input: ModuleInput) {
+  return request<AdminModuleDetail>("/api/admin/modules", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateAdminModule(id: string, input: Partial<ModuleInput>) {
+  return request<AdminModuleDetail>(`/api/admin/modules/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export function createAdminResource(moduleId: string, input: ResourceInput) {
+  return request<ModuleResourceItem>(`/api/admin/modules/${moduleId}/resources`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateAdminResource(moduleId: string, resourceId: string, input: Partial<ResourceInput>) {
+  return request<ModuleResourceItem>(`/api/admin/modules/${moduleId}/resources/${resourceId}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+
+export function deleteAdminResource(moduleId: string, resourceId: string) {
+  return request<void>(`/api/admin/modules/${moduleId}/resources/${resourceId}`, { method: "DELETE" });
 }

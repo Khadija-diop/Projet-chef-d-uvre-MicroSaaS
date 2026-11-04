@@ -104,10 +104,11 @@ describe("controle d'acces /api/admin/modules", () => {
 
 describe("GET /api/admin/modules", () => {
   it("liste tous les modules, quel que soit leur statut", async () => {
+    const withCount = (module: Module, resources: number) => ({ ...module, _count: { resources } });
     mockedModuleRepo.findAllModules.mockResolvedValue([
-      fakeModule(),
-      fakeModule({ id: "module-2", title: "Docker", displayOrder: 2, publicationStatus: "draft" }),
-      fakeModule({ id: "module-3", title: "CI/CD", displayOrder: 3, publicationStatus: "hidden" }),
+      withCount(fakeModule(), 3),
+      withCount(fakeModule({ id: "module-2", title: "Docker", displayOrder: 2, publicationStatus: "draft" }), 0),
+      withCount(fakeModule({ id: "module-3", title: "CI/CD", displayOrder: 3, publicationStatus: "hidden" }), 1),
     ]);
     const agent = adminAgent;
 
@@ -127,6 +128,7 @@ describe("GET /api/admin/modules", () => {
       displayOrder: 1,
       publicationStatus: "published",
       updatedAt: updatedAt.toISOString(),
+      resourceCount: 3,
     });
   });
 });

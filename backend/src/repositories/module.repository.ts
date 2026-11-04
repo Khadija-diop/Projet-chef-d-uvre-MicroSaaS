@@ -40,7 +40,10 @@ const moduleWithResources = {
 } satisfies Prisma.ModuleInclude;
 
 export function findAllModules() {
-  return prisma.module.findMany({ orderBy: { displayOrder: "asc" } });
+  return prisma.module.findMany({
+    orderBy: { displayOrder: "asc" },
+    include: { _count: { select: { resources: true } } },
+  });
 }
 
 export function findModuleById(id: string) {

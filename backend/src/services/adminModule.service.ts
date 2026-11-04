@@ -66,7 +66,7 @@ function toConflictError(error: unknown): unknown {
 
 export async function listAllModules() {
   const modules = await findAllModules();
-  return modules.map(toAdminSummary);
+  return modules.map((module) => ({ ...toAdminSummary(module), resourceCount: module._count.resources }));
 }
 
 export async function getModuleForAdmin(id: string) {

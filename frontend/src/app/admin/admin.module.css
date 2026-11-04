@@ -1,0 +1,233 @@
+/* Ecrans 6, 7 et 8 de mes-guides/prototype.html : table admin, formulaire, boutons
+   d'action en ligne. Le shell, les badges et les boutons principaux viennent de
+   parcours.module.css. */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.toolbar .lede {
+  margin: 0;
+}
+
+.lede {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-5);
+  font-size: 0.875rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+.emptyCell {
+  color: var(--color-text-muted);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.btnGhost,
+.btnDangerGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.btnGhost {
+  color: var(--color-text-muted);
+}
+
+.btnGhost:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.btnDangerGhost {
+  color: var(--color-danger);
+  border-color: var(--color-border);
+}
+
+.btnDangerGhost:hover {
+  background: var(--color-danger-soft);
+}
+
+.btnGhost:disabled,
+.btnDangerGhost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.actionIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Badges de publication : icone + fond teinte, jamais la couleur seule */
+.badgeDraft {
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+}
+
+.badgeDraft svg {
+  color: #92400e;
+}
+
+.badgePublished {
+  background: var(--color-success-soft);
+  color: var(--color-text);
+}
+
+.badgePublished svg {
+  color: var(--color-success);
+}
+
+.badgeHidden {
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+/* Badge neutre du type de ressource (ecran 8) : icone a la taille des badges */
+.typeBadge svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Formulaires */
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-4);
+  max-width: 640px;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.field input,
+.field textarea,
+.field select {
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--color-primary);
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.formError {
+  color: var(--color-danger);
+  margin-bottom: var(--space-4);
+  font-size: 0.875rem;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-top: var(--space-5);
+  max-width: 640px;
+}
+
+.card h2 {
+  font-size: 0.9375rem;
+  margin: 0 0 var(--space-3);
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}

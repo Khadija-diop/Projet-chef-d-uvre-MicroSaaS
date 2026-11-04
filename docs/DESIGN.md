@@ -148,7 +148,7 @@ Verifications deja faites sur `docs/prototype.html`, a reproduire a l'identique 
 | Texte `#0F172A` sur badge succes plein `#16A34A` | ~5.4:1 | AA |
 | Texte `#0F172A` sur badge attention plein `#F59E0B` | ~8.3:1 | AAA |
 
-Consequence retenue : le blanc sur `#16A34A` / `#F59E0B` pleins echoue en AA pour du texte (~3.3:1 et ~2.1:1). Tous les badges de statut (`todo`/`in_progress`/`done`, `draft`/`published`/`hidden`) utilisent donc un fond teinte clair (`success-soft` `#DCFCE7`, `warning-soft` `#FEF3C7`) avec du texte `#0F172A`, doublé d'une icone — jamais la couleur seule.
+Consequence retenue : le blanc sur `#16A34A` / `#F59E0B` pleins echoue en AA pour du texte (~3.3:1 et ~2.1:1). Tous les badges de statut (`todo`/`in_progress`/`done`, `draft`/`published`/`hidden`) utilisent donc un fond teinte clair (`success-soft` `#DCFCE7`, `warning-soft` `#FEF3C7`) avec du texte `#0F172A`, doublé d'une icone   jamais la couleur seule.
 
 Navigation clavier : lien d'evitement en premier element tabulable, focus visible (contour 2px `color-primary`) sur tous les controles, focus deplace programmatiquement sur le titre `h1` a chaque changement d'ecran, mise a jour de la progression annoncee via une region `aria-live="polite"`.
 
