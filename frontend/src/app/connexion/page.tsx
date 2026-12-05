@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { login } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 
 import { AuthTabs } from "../auth-tabs";
 import { FocusHeading } from "../focus-heading";
@@ -27,7 +28,7 @@ export default function ConnexionPage() {
       router.push("/");
       router.refresh();
     } catch (error) {
-      setError(error instanceof Error && error.message ? error.message : "Identifiants invalides");
+      setError(errorMessage(error, "Identifiants invalides"));
     } finally {
       setIsSubmitting(false);
     }

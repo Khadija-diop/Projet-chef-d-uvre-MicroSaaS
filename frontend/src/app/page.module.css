@@ -95,6 +95,11 @@
   text-decoration: none;
 }
 
+/* Liens texte de la barre : zone cliquable de plus de 24px de haut (WCAG 2.5.8). */
+.nav > a:not([class]) {
+  padding-block: var(--space-1);
+}
+
 /* Dans la barre de navigation, les boutons sont plus compacts */
 .nav .btnPrimary,
 .nav .btnSecondary {
@@ -211,8 +216,18 @@
   font-size: 0.8125rem;
 }
 @media (max-width: 720px) {
+  /* La marque sur sa ligne, la navigation (lien + compte) en dessous : rien ne deborde a 320px. */
   .topbar {
+    flex-wrap: wrap;
+    gap: var(--space-3);
     padding: var(--space-4);
+  }
+
+  .nav {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-3);
   }
 
   .title {
@@ -221,5 +236,15 @@
 
   .cards {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Cibles tactiles de 40px minimum : sur petit ecran, et sur tout ecran tactile (tablette). */
+@media (max-width: 720px), (pointer: coarse) {
+  .brand,
+  .nav > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
   }
 }

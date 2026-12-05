@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 
+import { errorMessage } from "./error-message";
+
 /**
  * Factorise le trio chargement / donnees / erreur repete sur les pages qui
  * appellent l'API au montage. `data` reste `undefined` pendant le chargement.
@@ -23,7 +25,7 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[], fall
         if (cancelled) {
           return;
         }
-        setError(caughtError instanceof Error && caughtError.message ? caughtError.message : fallbackErrorMessage);
+        setError(errorMessage(caughtError, fallbackErrorMessage));
       });
 
     return () => {
@@ -32,5 +34,6 @@ export function useAsyncData<T>(fetcher: () => Promise<T>, deps: unknown[], fall
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 
-  return { data, error };
+  // setData permet de refleter une modification locale (ex. ecriture admin) sans recharger.
+  return { data, error, setData };
 }

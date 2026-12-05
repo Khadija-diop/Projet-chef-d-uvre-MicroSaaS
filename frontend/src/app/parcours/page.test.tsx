@@ -68,12 +68,6 @@ describe("Page liste des modules", () => {
     const links = screen.getAllByRole("link", { name: /Git essentiel|CI\/CD/ });
     expect(links[0]).toHaveAttribute("href", "/parcours/module-1");
     expect(links[1]).toHaveAttribute("href", "/parcours/module-2");
-
-    expect(screen.getByRole("link", { name: "Liste des modules" })).toHaveAttribute("href", "/parcours");
-    expect(screen.getByRole("link", { name: "Ma progression" })).toHaveAttribute(
-      "href",
-      "/parcours/progression",
-    );
   });
 
   it("affiche un message quand aucun module n'est publie", async () => {

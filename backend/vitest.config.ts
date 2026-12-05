@@ -7,7 +7,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/**/*.test.ts", "src/**/*.d.ts", "src/server.ts", "src/repositories/prismaClient.ts"],
+      exclude: ["src/**/*.test.ts", "src/test/**", "src/**/*.d.ts", "src/server.ts", "src/repositories/prismaClient.ts"],
     },
   },
 });

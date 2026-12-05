@@ -1,0 +1,625 @@
+/* Ecrans 6, 7 et 8 de mes-guides/prototype.html : table admin, formulaire, boutons
+   d'action en ligne. Le shell, les badges et les boutons principaux viennent de
+   parcours.module.css. */
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.toolbar .lede {
+  margin: 0;
+}
+
+.toolbar > a,
+.toolbar > button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.lede {
+  color: var(--color-text-muted);
+  margin: 0 0 var(--space-5);
+  font-size: 0.875rem;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: middle;
+}
+
+.table th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+.emptyCell {
+  color: var(--color-text-muted);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.btnGhost,
+.btnDangerGhost {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  white-space: nowrap;
+}
+
+.btnGhost {
+  color: var(--color-text-muted);
+}
+
+.btnGhost:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+.btnDangerGhost {
+  color: var(--color-danger);
+  border-color: var(--color-border);
+}
+
+.btnDangerGhost:hover {
+  background: var(--color-danger-soft);
+}
+
+.btnGhost:disabled,
+.btnDangerGhost:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.actionIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Badges de publication : icone + fond teinte, jamais la couleur seule */
+.badgeDraft {
+  background: var(--color-warning-soft);
+  color: var(--color-text);
+}
+
+.badgeDraft svg {
+  color: #92400e;
+}
+
+.badgePublished {
+  background: var(--color-success-soft);
+  color: var(--color-text);
+}
+
+.badgePublished svg {
+  color: var(--color-success);
+}
+
+.badgeHidden {
+  background: var(--color-neutral-soft);
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+
+/* Badge neutre du type de ressource (ecran 8) : icone a la taille des badges */
+.typeBadge svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* Formulaires */
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--space-4);
+  max-width: 640px;
+}
+
+.fieldFull {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: var(--space-4);
+}
+
+.field label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.field input,
+.field textarea,
+.field select {
+  font: inherit;
+  font-size: 0.875rem;
+  padding: 10px var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+  /* Hauteur ajustee au contenu (navigateurs recents), bornee pour les longs textes. */
+  field-sizing: content;
+  min-height: 4.5em;
+  max-height: 60vh;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus {
+  border-color: var(--color-primary);
+}
+
+.fieldHint {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+
+.formActions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.formError {
+  color: var(--color-danger);
+  margin-bottom: var(--space-4);
+  font-size: 0.875rem;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin-top: var(--space-5);
+  max-width: 640px;
+}
+
+.card h2 {
+  font-size: 0.9375rem;
+  margin: 0 0 var(--space-3);
+}
+
+.card .lede {
+  margin-bottom: var(--space-4);
+}
+
+/* Ecran quiz & exercice (#91) */
+.questionFieldset {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  margin: 0 0 var(--space-4);
+}
+
+.questionFieldset legend {
+  font-weight: 600;
+  padding: 0 var(--space-1);
+}
+
+.choiceList {
+  list-style: none;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.choiceRow {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.choiceRow input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+.choiceInput {
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  width: 100%;
+  resize: none;
+  /* Hauteur ajustee au contenu (navigateurs recents) ; sinon une ligne avec defilement. */
+  field-sizing: content;
+  min-height: 40px;
+}
+
+.choiceInput:focus {
+  border-color: var(--color-primary);
+}
+
+.choiceRow {
+  align-items: start;
+}
+
+/* Zones tactiles de 40x40px pour le radio "bonne reponse" et le bouton "retirer". */
+.radioHit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.choiceRow > button {
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
+}
+
+.savedNote {
+  align-self: center;
+  color: var(--color-success);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* En-tete des ecrans d'administration */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--color-primary);
+  margin-bottom: var(--space-1);
+}
+
+/* Table admin : lisibilite et densite */
+.table tbody tr:hover {
+  background: var(--color-bg);
+}
+
+.colShrink {
+  width: 1%;
+  white-space: nowrap;
+}
+
+.rowTitle {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.rowDescription {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  overflow: hidden;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+
+.cellOrder {
+  color: var(--color-text-muted);
+}
+
+.cellActions .rowActions {
+  gap: var(--space-1);
+}
+
+.cellActions .btnGhost,
+.cellActions .btnDangerGhost {
+  padding: 6px var(--space-2);
+}
+
+/* En-tete commun des sous-pages d'un module + onglets */
+.moduleHeader {
+  margin-bottom: var(--space-4);
+}
+
+.moduleHeader .pageTitle,
+.moduleHeader h1 {
+  overflow-wrap: anywhere;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  color: var(--color-text);
+  text-decoration: none;
+  border-bottom-color: var(--color-border);
+}
+
+.tab[aria-current="page"] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.formActions {
+  flex-wrap: wrap;
+}
+
+/* Barre d'actions du quiz, collee en bas de l'ecran tant que le formulaire defile. */
+.stickyActions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  /* Pas de marge basse negative : elle sortirait la barre collante de l'ecran. */
+  margin: var(--space-3) calc(-1 * var(--space-4)) 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+}
+
+/* Quiz & exercice : empiles par defaut, cote a cote sur grand ecran. */
+.evaluationGrid {
+  display: grid;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.evaluationGrid .card {
+  margin-top: 0;
+  max-width: none;
+}
+
+@media (min-width: 1200px) {
+  .evaluationGrid {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  /* L'exercice (court) reste visible pendant qu'on fait defiler le quiz. */
+  .evaluationGrid > :last-child {
+    position: sticky;
+    top: var(--space-4);
+  }
+}
+
+/* Ecran large : toutes les actions d'une ligne tiennent sur une seule rangee. */
+@media (min-width: 1200px) {
+  .colActions {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .cellActions .rowActions {
+    flex-wrap: nowrap;
+  }
+}
+
+@media (max-width: 720px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Les trois onglets tiennent dans la largeur, sans icone ni defilement cache. */
+  .tab {
+    flex: 1 1 0;
+    justify-content: center;
+    padding: var(--space-2) var(--space-1);
+    font-size: 0.8125rem;
+  }
+
+  .tab svg {
+    display: none;
+  }
+
+  /* Moins de marges imbriquees (carte > question) pour laisser la place aux champs. */
+  .card {
+    padding: var(--space-3);
+  }
+
+  .questionFieldset {
+    padding: var(--space-3);
+  }
+
+  .stickyActions {
+    margin: var(--space-3) calc(-1 * var(--space-3)) 0;
+    padding: var(--space-3);
+  }
+
+  /* Boutons de formulaire en pleine largeur, faciles a toucher. */
+  .formActions > button {
+    flex: 1 1 100%;
+  }
+
+  .savedNote {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+/* Jusqu'a la tablette (sidebar de 240px encore presente) : la table ne tient plus. */
+@media (max-width: 1024px) {
+  /*
+   * Vue cartes : chaque ligne devient un bloc "ordre | titre | statut" puis ses actions.
+   * Les en-tetes sont masques visuellement mais restent lus par les lecteurs d'ecran.
+   */
+  .responsiveTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .responsiveTable,
+  .responsiveTable tbody {
+    display: block;
+  }
+
+  .responsiveTable tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "order title status"
+      "actions actions actions";
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .responsiveTable tbody tr:last-child {
+    border-bottom: none;
+  }
+
+  .responsiveTable td {
+    display: block;
+    padding: 0;
+    border: none;
+  }
+
+  .responsiveTable .emptyCell {
+    grid-column: 1 / -1;
+  }
+
+  .cellOrder {
+    grid-area: order;
+    align-self: start;
+    font-size: 0.8125rem;
+  }
+
+  .cellTitle {
+    grid-area: title;
+  }
+
+  .cellStatus {
+    grid-area: status;
+    align-self: start;
+  }
+
+  .cellActions {
+    grid-area: actions;
+  }
+
+  .rowDescription {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  /* Cibles tactiles d'au moins 40px, bordees pour se distinguer du texte. */
+  .cellActions .btnGhost,
+  .cellActions .btnDangerGhost {
+    min-height: 40px;
+    padding: var(--space-2) var(--space-3);
+    border-color: var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .cellActions .btnGhost:hover {
+    text-decoration: none;
+    border-color: var(--color-primary);
+  }
+}
+
+/* La barre collante ferme la carte du quiz : pas de marge vide sous elle. */
+.card:has(.stickyActions) {
+  padding-bottom: 0;
+}
+
+.addQuestion {
+  margin-top: var(--space-1);
+}
+
+@media (max-width: 720px) {
+  .addQuestion {
+    width: 100%;
+  }
+}
+
+/* Cibles tactiles (40-44px) : sur petit ecran, et sur tout ecran tactile (tablette). */
+@media (max-width: 720px), (pointer: coarse) {
+  .tab {
+    min-height: 44px;
+  }
+
+  .btnGhost,
+  .btnDangerGhost {
+    min-height: 40px;
+  }
+}

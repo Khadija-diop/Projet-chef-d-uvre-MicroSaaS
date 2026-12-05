@@ -128,3 +128,65 @@ export function ChecklistIcon(props: IconProps) {
     </BaseIcon>
   );
 }
+
+// --- Icones de l'administration (symbols ic-settings, ic-plus, ic-edit, ic-eye, ic-eye-off, ic-close) ---
+
+export function SettingsIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 3v2.2M12 18.8V21M4.9 6.5l1.9 1.1M17.2 16.4l1.9 1.1M3 12h2.2M18.8 12H21M4.9 17.5l1.9-1.1M17.2 7.6l1.9-1.1" />
+    </BaseIcon>
+  );
+}
+
+export function PlusIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M12 5v14M5 12h14" />
+    </BaseIcon>
+  );
+}
+
+export function EditIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M16 4l4 4-10 10H6v-4z" />
+    </BaseIcon>
+  );
+}
+
+export function EyeIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
+      <circle cx="12" cy="12" r="3" />
+    </BaseIcon>
+  );
+}
+
+export function EyeOffIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M3.5 3.5l17 17M9.9 9.9a3 3 0 004.2 4.2M6.2 6.4C3.7 8.1 2.5 12 2.5 12s3.5 6.5 9.5 6.5c1.7 0 3.2-.5 4.4-1.2M11 5.6c.3 0 .7-.1 1-.1 6 0 9.5 6.5 9.5 6.5s-.6 1.1-1.7 2.4" />
+    </BaseIcon>
+  );
+}
+
+export function CloseIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </BaseIcon>
+  );
+}
+
+/** Meme trace que l'icone "quiz" de resource-icon.tsx (point d'interrogation cercle). */
+export function QuizIcon(props: IconProps) {
+  return (
+    <BaseIcon {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M9.5 9a2.5 2.5 0 015 0c0 1.7-2.5 2-2.5 3.8M12 17h.01" />
+    </BaseIcon>
+  );
+}
