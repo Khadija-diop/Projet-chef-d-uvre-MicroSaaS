@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { type AdminExercise, saveAdminExercise } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { announce } from "@/lib/announce";
 
 import parcoursStyles from "../../../../parcours/parcours.module.css";
@@ -34,7 +35,7 @@ export function ExerciseForm({ moduleId, initial }: ExerciseFormProps) {
       announce("Exercice enregistré.");
     } catch (caughtError) {
       setError(
-        caughtError instanceof Error && caughtError.message ? caughtError.message : "L'enregistrement a échoué.",
+        errorMessage(caughtError, "L'enregistrement a échoué."),
       );
     } finally {
       setIsSubmitting(false);

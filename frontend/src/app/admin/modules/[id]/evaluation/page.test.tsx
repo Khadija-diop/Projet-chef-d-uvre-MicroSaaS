@@ -6,7 +6,6 @@ import {
   type AdminEvaluation,
   type AdminQuiz,
   getAdminEvaluation,
-  getCurrentUser,
   saveAdminExercise,
   saveAdminQuiz,
 } from "@/lib/api";
@@ -27,7 +26,6 @@ vi.mock("@/lib/api", () => ({
   getAdminEvaluation: vi.fn(),
   saveAdminQuiz: vi.fn(),
   saveAdminExercise: vi.fn(),
-  getCurrentUser: vi.fn(),
   logout: vi.fn(),
 }));
 
@@ -65,7 +63,6 @@ function questionFieldset(number: number) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getCurrentUser).mockResolvedValue({ id: "user-admin", email: "admin@example.com", role: "admin" });
 });
 
 describe("Page quiz et exercice d'un module (admin)", () => {
@@ -75,7 +72,7 @@ describe("Page quiz et exercice d'un module (admin)", () => {
     render(<AdminModuleEvaluationPage />);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Quiz & exercice : Git essentiel" }),
+      await screen.findByRole("heading", { level: 1, name: "Git essentiel" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Intitulé de la question 1 *")).toHaveValue("Que fait git commit ?");
     expect(screen.getByLabelText("Choix 1 de la question 1")).toHaveValue("Enregistre un instantane");

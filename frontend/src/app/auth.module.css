@@ -135,3 +135,10 @@
 .switch a {
   text-decoration: underline;
 }
+
+/* Onglets Connexion / Inscription d'au moins 44px de haut : petit ecran ou ecran tactile. */
+@media (max-width: 720px), (pointer: coarse) {
+  .tab {
+    min-height: 44px;
+  }
+}

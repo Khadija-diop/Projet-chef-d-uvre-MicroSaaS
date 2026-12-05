@@ -3,6 +3,7 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { ModuleResourceItem, ResourceInput } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 
 import parcoursStyles from "../../../../parcours/parcours.module.css";
 import { EXTERNAL_LINK_TYPES, RESOURCE_TYPE_LABELS, type ResourceType } from "../../../../parcours/resource-meta";
@@ -44,7 +45,7 @@ export function ResourceForm({ initial, defaultOrder, onSubmit, onCancel }: Reso
       await onSubmit({ title, resourceType, content, displayOrder: Number(displayOrder) });
     } catch (caughtError) {
       setError(
-        caughtError instanceof Error && caughtError.message ? caughtError.message : "L'enregistrement a échoué.",
+        errorMessage(caughtError, "L'enregistrement a échoué."),
       );
       setIsSubmitting(false);
     }

@@ -7,7 +7,6 @@ import { getProgress, listModules, type ProgressStatus } from "@/lib/api";
 import { useAsyncData } from "@/lib/use-async-data";
 
 import { FocusHeading } from "../focus-heading";
-import { AppShell } from "./app-shell";
 import { ChevronIcon } from "./icons";
 import styles from "./parcours.module.css";
 import { StatusBadge } from "./status-badge";
@@ -37,7 +36,7 @@ export default function ParcoursPage() {
   }, []);
 
   return (
-    <AppShell active="modules">
+    <>
       <h1 className={styles.pageTitle}>Vos modules</h1>
       <FocusHeading />
       <p className={styles.pageLede}>Le parcours est ordonné : suis-le dans l&apos;ordre pour progresser efficacement.</p>
@@ -79,6 +78,6 @@ export default function ParcoursPage() {
           ))}
         </ol>
       )}
-    </AppShell>
+    </>
   );
 }

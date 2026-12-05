@@ -5,10 +5,10 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { getModule, getProgress, setModuleProgress, type ModuleDetail, type ProgressStatus } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { announce } from "@/lib/announce";
 
 import { FocusHeading } from "../../focus-heading";
-import { AppShell } from "../app-shell";
 import { BackLink } from "../back-link";
 import { CheckIcon } from "../icons";
 import { ResourceIcon } from "../resource-icon";
@@ -30,9 +30,7 @@ export default function ModuleDetailPage() {
         setModuleDetail(await getModule(id));
       } catch (caughtError) {
         setError(
-          caughtError instanceof Error && caughtError.message
-            ? caughtError.message
-            : "Impossible de charger ce module pour le moment.",
+          errorMessage(caughtError, "Impossible de charger ce module pour le moment."),
         );
         return;
       }
@@ -58,9 +56,7 @@ export default function ModuleDetailPage() {
       );
     } catch (caughtError) {
       setProgressError(
-        caughtError instanceof Error && caughtError.message
-          ? caughtError.message
-          : "Impossible d'enregistrer la progression.",
+        errorMessage(caughtError, "Impossible d'enregistrer la progression."),
       );
     } finally {
       setSavingProgress(false);
@@ -68,7 +64,7 @@ export default function ModuleDetailPage() {
   }
 
   return (
-    <AppShell active="modules">
+    <>
       <BackLink href="/parcours" label="Retour au parcours" />
 
       {error && <p className={styles.error}>{error}</p>}
@@ -168,6 +164,6 @@ export default function ModuleDetailPage() {
           </div>
         </>
       )}
-    </AppShell>
+    </>
   );
 }

@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { type FormEvent, useState } from "react";
 
 import type { AdminModuleSummary, ModuleInput, PublicationStatus } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { announce } from "@/lib/announce";
 
 import parcoursStyles from "../../parcours/parcours.module.css";
@@ -49,7 +50,7 @@ export function ModuleForm({ initial, onSubmit }: ModuleFormProps) {
       router.push("/admin/modules");
     } catch (caughtError) {
       setError(
-        caughtError instanceof Error && caughtError.message ? caughtError.message : "L'enregistrement a échoué.",
+        errorMessage(caughtError, "L'enregistrement a échoué."),
       );
       setIsSubmitting(false);
     }

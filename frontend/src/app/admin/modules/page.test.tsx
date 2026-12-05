@@ -2,7 +2,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { type AdminModuleListItem, getCurrentUser, listAdminModules, updateAdminModule } from "@/lib/api";
+import { type AdminModuleListItem, listAdminModules, updateAdminModule } from "@/lib/api";
 
 import AdminModulesPage from "./page";
 
@@ -18,13 +18,11 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/lib/api", () => ({
   listAdminModules: vi.fn(),
   updateAdminModule: vi.fn(),
-  getCurrentUser: vi.fn(),
   logout: vi.fn(),
 }));
 
 const listAdminModulesMock = vi.mocked(listAdminModules);
 const updateAdminModuleMock = vi.mocked(updateAdminModule);
-const getCurrentUserMock = vi.mocked(getCurrentUser);
 
 function adminModule(overrides: Partial<AdminModuleListItem> = {}): AdminModuleListItem {
   return {
@@ -42,7 +40,6 @@ function adminModule(overrides: Partial<AdminModuleListItem> = {}): AdminModuleL
 
 beforeEach(() => {
   vi.clearAllMocks();
-  getCurrentUserMock.mockResolvedValue({ id: "user-admin", email: "admin@example.com", role: "admin" });
 });
 
 describe("Page administration des modules", () => {
@@ -61,7 +58,7 @@ describe("Page administration des modules", () => {
     expect(within(rows[1]).getByText("Publié")).toBeInTheDocument();
     expect(within(rows[2]).getByText("Brouillon")).toBeInTheDocument();
     expect(within(rows[3]).getByText("Masqué")).toBeInTheDocument();
-    expect(screen.getByText("3 modules au total, tous statuts confondus.")).toBeInTheDocument();
+    expect(screen.getByText("3 modules : 1 publié, 1 brouillon, 1 masqué.")).toBeInTheDocument();
 
     expect(screen.getByRole("link", { name: "Éditer « Git essentiel »" })).toHaveAttribute(
       "href",
@@ -78,13 +75,11 @@ describe("Page administration des modules", () => {
     expect(screen.getByRole("button", { name: "Publier « Docker »" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Publier « CI/CD »" })).toBeInTheDocument();
 
-    // Le groupe Administration est visible pour un compte admin
-    expect(await screen.findByRole("link", { name: "Gérer les modules" })).toHaveAttribute("aria-current", "page");
   });
 
   it("masque un module publie et met a jour son badge", async () => {
     listAdminModulesMock.mockResolvedValue([adminModule()]);
-    updateAdminModuleMock.mockResolvedValue({ ...adminModule({ publicationStatus: "hidden" }), resources: [] });
+    updateAdminModuleMock.mockResolvedValue(adminModule({ publicationStatus: "hidden" }));
 
     render(<AdminModulesPage />);
 
@@ -109,13 +104,11 @@ describe("Page administration des modules", () => {
     expect(screen.getByText("Brouillon")).toBeInTheDocument();
   });
 
-  it("affiche l'erreur de l'API, par exemple pour un compte non admin", async () => {
+  it("affiche l'erreur de l'API, par exemple pour un compte non admin (403)", async () => {
     listAdminModulesMock.mockRejectedValue(new Error("Acces reserve aux administrateurs"));
-    getCurrentUserMock.mockResolvedValue({ id: "user-learner", email: "learner@example.com", role: "learner" });
 
     render(<AdminModulesPage />);
 
     expect(await screen.findByText("Acces reserve aux administrateurs")).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Gérer les modules" })).not.toBeInTheDocument();
   });
 });

@@ -6,22 +6,22 @@ import { useState } from "react";
 import {
   createAdminResource,
   deleteAdminResource,
-  getAdminModule,
+  getAdminModuleResources,
   type ModuleResourceItem,
   type ResourceInput,
   updateAdminResource,
 } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { announce } from "@/lib/announce";
 import { useAsyncData } from "@/lib/use-async-data";
 
-import { FocusHeading } from "../../../../focus-heading";
-import { AppShell } from "../../../../parcours/app-shell";
 import { BackLink } from "../../../../parcours/back-link";
 import { CloseIcon, EditIcon, PlusIcon } from "../../../../parcours/icons";
 import parcoursStyles from "../../../../parcours/parcours.module.css";
 import { ResourceIcon } from "../../../../parcours/resource-icon";
 import { RESOURCE_TYPE_LABELS } from "../../../../parcours/resource-meta";
 import styles from "../../../admin.module.css";
+import { ModuleAdminHeader } from "../module-admin-header";
 import { ResourceForm } from "./resource-form";
 
 // null = formulaire ferme, "new" = creation, sinon la ressource en cours d'edition.
@@ -33,8 +33,8 @@ function sortByOrder(resources: ModuleResourceItem[]) {
 
 export default function AdminModuleResourcesPage() {
   const { id } = useParams<{ id: string }>();
-  const { data: moduleDetail, error, setData: setModuleDetail } = useAsyncData(
-    () => getAdminModule(id),
+  const { data: moduleResources, error, setData: setModuleResources } = useAsyncData(
+    () => getAdminModuleResources(id),
     [id],
     "Impossible de charger ce module pour le moment.",
   );
@@ -42,11 +42,11 @@ export default function AdminModuleResourcesPage() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const resources = moduleDetail ? sortByOrder(moduleDetail.resources) : [];
+  const resources = moduleResources ? sortByOrder(moduleResources.resources) : [];
   const nextOrder = resources.reduce((max, resource) => Math.max(max, resource.displayOrder), 0) + 1;
 
   function replaceResources(update: (current: ModuleResourceItem[]) => ModuleResourceItem[]) {
-    setModuleDetail((current) => (current ? { ...current, resources: update(current.resources) } : current));
+    setModuleResources((current) => (current ? { ...current, resources: update(current.resources) } : current));
   }
 
   async function handleSave(input: ResourceInput) {
@@ -79,7 +79,7 @@ export default function AdminModuleResourcesPage() {
       announce(`Ressource « ${resource.title} » supprimée.`);
     } catch (caughtError) {
       setActionError(
-        caughtError instanceof Error && caughtError.message ? caughtError.message : "La suppression a échoué.",
+        errorMessage(caughtError, "La suppression a échoué."),
       );
     } finally {
       setDeletingId(null);
@@ -87,23 +87,20 @@ export default function AdminModuleResourcesPage() {
   }
 
   return (
-    <AppShell active="admin">
+    <>
       <BackLink href="/admin/modules" label="Retour à la liste admin" />
 
       {error && <p className={parcoursStyles.error}>{error}</p>}
-      {!error && moduleDetail === undefined && <p className={parcoursStyles.empty}>Chargement...</p>}
+      {!error && moduleResources === undefined && <p className={parcoursStyles.empty}>Chargement...</p>}
 
-      {moduleDetail && (
+      {moduleResources && (
         <>
+          <ModuleAdminHeader moduleId={id} moduleTitle={moduleResources.module.title} section="ressources" />
+
           <div className={styles.toolbar}>
-            <div>
-              <h1 className={parcoursStyles.pageTitle}>Ressources   {moduleDetail.title}</h1>
-              <FocusHeading />
-              <p className={styles.lede}>
-                {resources.length} {resources.length > 1 ? "ressources associées" : "ressource associée"} à ce
-                module.
-              </p>
-            </div>
+            <p className={styles.lede}>
+              {resources.length} {resources.length > 1 ? "ressources associées" : "ressource associée"} à ce module.
+            </p>
             <button type="button" className={parcoursStyles.btnPrimary} onClick={() => setForm("new")}>
               <PlusIcon className={parcoursStyles.btnIcon} />
               Ajouter une ressource
@@ -117,13 +114,13 @@ export default function AdminModuleResourcesPage() {
           )}
 
           <div className={styles.tableWrap}>
-            <table className={styles.table}>
+            <table className={`${styles.table} ${styles.responsiveTable}`}>
               <caption className="sr-only">Ressources associées au module sélectionné</caption>
               <thead>
                 <tr>
                   <th scope="col">Contenu</th>
-                  <th scope="col">Type</th>
-                  <th scope="col">Ordre</th>
+                  <th scope="col" className={styles.colShrink}>Type</th>
+                  <th scope="col" className={styles.colShrink}>Ordre</th>
                   <th scope="col">Actions</th>
                 </tr>
               </thead>
@@ -137,15 +134,15 @@ export default function AdminModuleResourcesPage() {
                 )}
                 {resources.map((resource) => (
                   <tr key={resource.id}>
-                    <td>{resource.title}</td>
-                    <td>
+                    <td className={styles.cellTitle}><span className={styles.rowTitle}>{resource.title}</span></td>
+                    <td className={styles.cellStatus}>
                       <span className={`${parcoursStyles.badge} ${parcoursStyles.badgeTodo} ${styles.typeBadge}`}>
                         <ResourceIcon type={resource.resourceType} />
                         {RESOURCE_TYPE_LABELS[resource.resourceType]}
                       </span>
                     </td>
-                    <td className={styles.num}>{resource.displayOrder}</td>
-                    <td>
+                    <td className={`${styles.num} ${styles.cellOrder}`}><span className="sr-only">Ordre </span>{resource.displayOrder}</td>
+                    <td className={styles.cellActions}>
                       <div className={styles.rowActions}>
                         <button
                           type="button"
@@ -186,6 +183,6 @@ export default function AdminModuleResourcesPage() {
           )}
         </>
       )}
-    </AppShell>
+    </>
   );
 }

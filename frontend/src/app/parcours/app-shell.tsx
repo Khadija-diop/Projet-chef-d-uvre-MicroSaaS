@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { getCurrentUser, logout } from "@/lib/api";
@@ -9,13 +9,25 @@ import { getCurrentUser, logout } from "@/lib/api";
 import { BarIcon, CompassIcon, ListIcon, LogoutIcon, SettingsIcon } from "./icons";
 import styles from "./parcours.module.css";
 
-type AppShellProps = {
-  active: "modules" | "progress" | "admin";
-  children: ReactNode;
-};
+type Section = "modules" | "progress" | "admin";
 
-export function AppShell({ active, children }: AppShellProps) {
+function sectionOf(pathname: string): Section {
+  if (pathname.startsWith("/admin")) {
+    return "admin";
+  }
+  return pathname.startsWith("/parcours/progression") ? "progress" : "modules";
+}
+
+/**
+ * Shell de l'espace connecte, monte une seule fois par les layouts de /parcours et /admin :
+ * il reste en place d'une page a l'autre, donc le role n'est demande qu'une fois.
+ * Le lien actif et la largeur du contenu se deduisent de l'URL.
+ */
+export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
+  const active = sectionOf(usePathname() ?? "");
+  // Zone de contenu elargie pour les tables et formulaires d'administration.
+  const wide = active === "admin";
   const [isAdmin, setIsAdmin] = useState(false);
 
   // Le groupe "Administration" n'est qu'un raccourci de navigation : l'acces reel aux
@@ -93,7 +105,10 @@ export function AppShell({ active, children }: AppShellProps) {
         </div>
       </aside>
 
-      <main id="main-content" className={styles.shellContent}>
+      <main
+        id="main-content"
+        className={wide ? `${styles.shellContent} ${styles.shellContentWide}` : styles.shellContent}
+      >
         {children}
       </main>
     </div>

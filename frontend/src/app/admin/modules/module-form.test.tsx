@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createAdminModule, getAdminModule, getCurrentUser, updateAdminModule } from "@/lib/api";
+import { createAdminModule, getAdminModule, updateAdminModule } from "@/lib/api";
 
 import EditModulePage from "./[id]/page";
 import NewModulePage from "./nouveau/page";
@@ -23,7 +23,6 @@ vi.mock("@/lib/api", () => ({
   createAdminModule: vi.fn(),
   getAdminModule: vi.fn(),
   updateAdminModule: vi.fn(),
-  getCurrentUser: vi.fn(),
   logout: vi.fn(),
 }));
 
@@ -39,7 +38,6 @@ const savedModule = {
   displayOrder: 1,
   publicationStatus: "published" as const,
   updatedAt: "2026-11-04T10:00:00.000Z",
-  resources: [],
 };
 
 function fill(label: string, value: string) {
@@ -48,7 +46,6 @@ function fill(label: string, value: string) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getCurrentUser).mockResolvedValue({ id: "user-admin", email: "admin@example.com", role: "admin" });
 });
 
 describe("Formulaire de creation d'un module", () => {
@@ -96,7 +93,20 @@ describe("Formulaire de modification d'un module", () => {
 
     render(<EditModulePage />);
 
-    expect(await screen.findByRole("heading", { level: 1, name: "Modifier « Git essentiel »" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "Git essentiel" })).toBeInTheDocument();
+
+    // Onglets vers les autres sous-pages du module, l'onglet courant est signale
+    const tabs = within(screen.getByRole("navigation", { name: "Sections du module" }));
+    expect(tabs.getByRole("link", { name: "Informations" })).toHaveAttribute("aria-current", "page");
+    expect(tabs.getByRole("link", { name: "Ressources" })).toHaveAttribute(
+      "href",
+      "/admin/modules/module-1/ressources",
+    );
+    expect(tabs.getByRole("link", { name: "Quiz & exercice" })).toHaveAttribute(
+      "href",
+      "/admin/modules/module-1/evaluation",
+    );
+
     expect(screen.getByLabelText("Titre *")).toHaveValue("Git essentiel");
     expect(screen.getByLabelText("Ordre *")).toHaveValue(1);
     expect(screen.getByLabelText("Statut *")).toHaveValue("published");

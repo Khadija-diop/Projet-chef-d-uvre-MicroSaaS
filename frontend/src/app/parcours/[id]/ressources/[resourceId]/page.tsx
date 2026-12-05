@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { getModule } from "@/lib/api";
 import { useAsyncData } from "@/lib/use-async-data";
 
-import { AppShell } from "../../../app-shell";
 import { BackLink } from "../../../back-link";
 import { LessonContent } from "../../../lesson-content";
 import { EXTERNAL_LINK_TYPES, isSafeExternalUrl, RESOURCE_TYPE_LABELS } from "../../../resource-meta";
@@ -23,7 +22,7 @@ export default function ResourceDetailPage() {
   const resource = moduleDetail?.resources.find((item) => item.id === resourceId);
 
   return (
-    <AppShell active="modules">
+    <>
       <BackLink href={`/parcours/${id}`} label="Retour au module" />
 
       {error && <p className={styles.error}>{error}</p>}
@@ -55,6 +54,6 @@ export default function ResourceDetailPage() {
           )}
         </>
       )}
-    </AppShell>
+    </>
   );
 }

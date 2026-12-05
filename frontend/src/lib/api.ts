@@ -96,7 +96,9 @@ export type AdminModuleListItem = AdminModuleSummary & {
   resourceCount: number;
 };
 
-export type AdminModuleDetail = AdminModuleSummary & {
+/** Page "Ressources" : le titre du module et ses ressources, en une reponse. */
+export type AdminModuleResources = {
+  module: { id: string; title: string };
   resources: ModuleResourceItem[];
 };
 
@@ -219,21 +221,25 @@ export function listAdminModules() {
 }
 
 export function getAdminModule(id: string) {
-  return request<AdminModuleDetail>(`/api/admin/modules/${id}`);
+  return request<AdminModuleSummary>(`/api/admin/modules/${id}`);
 }
 
 export function createAdminModule(input: ModuleInput) {
-  return request<AdminModuleDetail>("/api/admin/modules", {
+  return request<AdminModuleSummary>("/api/admin/modules", {
     method: "POST",
     body: JSON.stringify(input),
   });
 }
 
 export function updateAdminModule(id: string, input: Partial<ModuleInput>) {
-  return request<AdminModuleDetail>(`/api/admin/modules/${id}`, {
+  return request<AdminModuleSummary>(`/api/admin/modules/${id}`, {
     method: "PATCH",
     body: JSON.stringify(input),
   });
+}
+
+export function getAdminModuleResources(moduleId: string) {
+  return request<AdminModuleResources>(`/api/admin/modules/${moduleId}/resources`);
 }
 
 export function createAdminResource(moduleId: string, input: ResourceInput) {

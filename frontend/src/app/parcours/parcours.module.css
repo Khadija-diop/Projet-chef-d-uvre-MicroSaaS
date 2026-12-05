@@ -5,10 +5,20 @@
   flex: 1;
   width: 100%;
   display: grid;
-  grid-template-columns: 240px 1fr;
+  /* minmax(0, 1fr) : sans lui, une table large etire la colonne au-dela de l'ecran. */
+  grid-template-columns: 240px minmax(0, 1fr);
 }
 
+/* Sidebar fixe au defilement : elle occupe toujours la hauteur de l'ecran, donc tous ses liens
+   (y compris "Se deconnecter", pousse en bas) restent visibles quelle que soit la longueur de la
+   page. Si l'ecran est trop bas pour tout afficher, c'est la sidebar seule qui defile. */
 .sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
   padding: var(--space-4);
@@ -95,8 +105,14 @@
 }
 
 .shellContent {
+  min-width: 0;
   padding: var(--space-5) var(--space-6);
   max-width: 900px;
+}
+
+/* Ecrans d'administration : tables a plusieurs actions par ligne. */
+.shellContentWide {
+  max-width: 1160px;
 }
 
 .pageTitle,
@@ -470,11 +486,22 @@
   padding: 0 var(--space-1);
 }
 
+/* Tout le libelle est cliquable : zone tactile d'au moins 44px de haut. */
 .quizChoice {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
+  min-height: 44px;
   padding: var(--space-2) 0;
+  cursor: pointer;
+}
+
+.quizChoice input[type="radio"] {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
 }
 
 .quizChoiceCorrect {
@@ -623,22 +650,69 @@
 
 @media (max-width: 720px) {
   .appShell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  .shellContent {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  /* Barre compacte : la marque sur sa ligne, puis tous les liens a la suite. */
+  /* Barre du haut, elle aussi fixe au defilement, a sa hauteur naturelle. */
   .sidebar {
+    z-index: 10;
+    height: auto;
+    overflow-y: visible;
     flex-direction: row;
     flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-4);
     border-right: none;
     border-bottom: 1px solid var(--color-border);
   }
 
+  .sidebarBrand {
+    flex-basis: 100%;
+    margin-bottom: var(--space-1);
+  }
+
+  .sidebarNav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+  }
+
+  /* Libelles de groupe masques : chaque <nav> garde son aria-label. */
+  .sidebarGroupLabel {
+    display: none;
+  }
+
+  .sidebarLink {
+    width: auto;
+    padding: 6px var(--space-2);
+  }
+
+  .back {
+    margin-bottom: var(--space-3);
+  }
+
   .sidebarFooter {
     margin-top: 0;
+    padding-top: 0;
     border-top: none;
   }
 
   .moduleRow {
     flex-wrap: wrap;
+  }
+}
+
+/* Cibles tactiles de 40px minimum : sur petit ecran, et sur tout ecran tactile (tablette). */
+@media (max-width: 720px), (pointer: coarse) {
+  .sidebarLink,
+  .sidebarBrand,
+  .back {
+    min-height: 40px;
   }
 }

@@ -3,6 +3,7 @@
 import { type FormEvent, useState } from "react";
 
 import { type AdminQuiz, saveAdminQuiz } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { announce } from "@/lib/announce";
 
 import { CloseIcon, PlusIcon } from "../../../../parcours/icons";
@@ -123,7 +124,7 @@ export function QuizForm({ moduleId, initial }: QuizFormProps) {
       announce(`Quiz enregistré : ${quiz.questions.length} question${quiz.questions.length > 1 ? "s" : ""}.`);
     } catch (caughtError) {
       setError(
-        caughtError instanceof Error && caughtError.message ? caughtError.message : "L'enregistrement a échoué.",
+        errorMessage(caughtError, "L'enregistrement a échoué."),
       );
     } finally {
       setIsSubmitting(false);
@@ -170,15 +171,20 @@ export function QuizForm({ moduleId, initial }: QuizFormProps) {
                   const choiceNumber = choiceIndex + 1;
                   return (
                     <li key={choice.key} className={styles.choiceRow}>
-                      <input
-                        type="radio"
-                        name={`correct-${question.key}`}
-                        checked={choice.isCorrect}
-                        onChange={() => markCorrect(question.key, choice.key)}
-                        aria-label={`Choix ${choiceNumber} de la question ${number} : bonne réponse`}
-                      />
-                      <input
-                        type="text"
+                      {/* Le label elargit la zone cliquable du radio a 40x40px. */}
+                      <label className={styles.radioHit}>
+                        <input
+                          type="radio"
+                          name={`correct-${question.key}`}
+                          checked={choice.isCorrect}
+                          onChange={() => markCorrect(question.key, choice.key)}
+                          aria-label={`Choix ${choiceNumber} de la question ${number} : bonne réponse`}
+                        />
+                      </label>
+                      {/* textarea qui grandit avec le texte : un choix long reste lisible sur mobile. */}
+                      <textarea
+                        rows={1}
+                        className={styles.choiceInput}
                         value={choice.label}
                         onChange={(event) => setChoiceLabel(question.key, choice.key, event.target.value)}
                         maxLength={300}
@@ -224,11 +230,18 @@ export function QuizForm({ moduleId, initial }: QuizFormProps) {
           );
         })}
 
-        <div className={styles.formActions}>
-          <button type="button" className={parcoursStyles.btnSecondary} onClick={addQuestion} disabled={questions.length >= MAX_QUESTIONS}>
-            <PlusIcon className={parcoursStyles.btnIcon} />
-            Ajouter une question
-          </button>
+        <button
+          type="button"
+          className={`${parcoursStyles.btnSecondary} ${styles.addQuestion}`}
+          onClick={addQuestion}
+          disabled={questions.length >= MAX_QUESTIONS}
+        >
+          <PlusIcon className={parcoursStyles.btnIcon} />
+          Ajouter une question
+        </button>
+
+        {/* Barre collante : "Enregistrer" reste a portee pendant qu'on parcourt un long quiz. */}
+        <div className={`${styles.formActions} ${styles.stickyActions}`}>
           <button type="submit" className={parcoursStyles.btnPrimary} disabled={isSubmitting}>
             {isSubmitting ? "Enregistrement..." : "Enregistrer le quiz"}
           </button>

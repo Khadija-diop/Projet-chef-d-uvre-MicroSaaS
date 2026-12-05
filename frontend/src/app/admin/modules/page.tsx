@@ -4,15 +4,33 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { type AdminModuleListItem, listAdminModules, updateAdminModule } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { announce } from "@/lib/announce";
 import { useAsyncData } from "@/lib/use-async-data";
 
 import { FocusHeading } from "../../focus-heading";
-import { AppShell } from "../../parcours/app-shell";
 import { EditIcon, EyeIcon, EyeOffIcon, ListIcon, PlusIcon, QuizIcon } from "../../parcours/icons";
 import parcoursStyles from "../../parcours/parcours.module.css";
 import styles from "../admin.module.css";
 import { PUBLICATION_META, PublicationBadge } from "../publication-badge";
+
+const STATUS_COUNT_LABELS = {
+  published: ["publié", "publiés"],
+  draft: ["brouillon", "brouillons"],
+  hidden: ["masqué", "masqués"],
+} as const;
+
+/** "11 modules : 9 publiés, 1 brouillon, 1 masqué." (statuts absents omis) */
+function summarize(modules: AdminModuleListItem[]) {
+  const total = `${modules.length} ${modules.length > 1 ? "modules" : "module"}`;
+  const parts = (Object.keys(STATUS_COUNT_LABELS) as Array<keyof typeof STATUS_COUNT_LABELS>)
+    .map((status) => {
+      const count = modules.filter((module) => module.publicationStatus === status).length;
+      return count > 0 ? `${count} ${STATUS_COUNT_LABELS[status][count > 1 ? 1 : 0]}` : null;
+    })
+    .filter(Boolean);
+  return parts.length > 0 ? `${total} : ${parts.join(", ")}.` : `${total}.`;
+}
 
 export default function AdminModulesPage() {
   const { data: modules, error, setData: setModules } = useAsyncData(
@@ -40,9 +58,7 @@ export default function AdminModulesPage() {
       announce(`Statut de « ${module.title} » mis à jour : ${PUBLICATION_META[updated.publicationStatus].label}.`);
     } catch (caughtError) {
       const message =
-        caughtError instanceof Error && caughtError.message
-          ? caughtError.message
-          : "La mise à jour du statut a échoué.";
+        errorMessage(caughtError, "La mise à jour du statut a échoué.");
       setActionError(`« ${module.title} » : ${message}`);
     } finally {
       setPendingId(null);
@@ -50,16 +66,13 @@ export default function AdminModulesPage() {
   }
 
   return (
-    <AppShell active="admin">
+    <>
       <div className={styles.toolbar}>
         <div>
-          <h1 className={parcoursStyles.pageTitle}>Administration   Modules</h1>
+          <p className={styles.eyebrow}>Administration</p>
+          <h1 className={parcoursStyles.pageTitle}>Modules</h1>
           <FocusHeading />
-          {modules && (
-            <p className={styles.lede}>
-              {modules.length} {modules.length > 1 ? "modules" : "module"} au total, tous statuts confondus.
-            </p>
-          )}
+          {modules && <p className={styles.lede}>{summarize(modules)}</p>}
         </div>
         <Link href="/admin/modules/nouveau" className={parcoursStyles.btnPrimary}>
           <PlusIcon className={parcoursStyles.btnIcon} />
@@ -77,14 +90,20 @@ export default function AdminModulesPage() {
 
       {modules && (
         <div className={styles.tableWrap}>
-          <table className={styles.table}>
+          <table className={`${styles.table} ${styles.responsiveTable}`}>
             <caption className="sr-only">Liste des modules du parcours avec statut de publication</caption>
             <thead>
               <tr>
                 <th scope="col">Titre</th>
-                <th scope="col">Statut</th>
-                <th scope="col">Ordre</th>
-                <th scope="col">Actions</th>
+                <th scope="col" className={styles.colShrink}>
+                  Statut
+                </th>
+                <th scope="col" className={styles.colShrink}>
+                  Ordre
+                </th>
+                <th scope="col" className={styles.colActions}>
+                  Actions
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -100,12 +119,21 @@ export default function AdminModulesPage() {
                 const ToggleIcon = willHide ? EyeOffIcon : EyeIcon;
                 return (
                   <tr key={module.id}>
-                    <td>{module.title}</td>
-                    <td>
+                    <td className={styles.cellTitle}>
+                      <span className={styles.rowTitle}>{module.title}</span>
+                      {module.shortDescription && (
+                        <span className={styles.rowDescription}>{module.shortDescription}</span>
+                      )}
+                    </td>
+                    <td className={styles.cellStatus}>
                       <PublicationBadge status={module.publicationStatus} />
                     </td>
-                    <td className={styles.num}>{module.displayOrder}</td>
-                    <td>
+                    <td className={`${styles.num} ${styles.cellOrder}`}>
+                      {/* En vue cartes (mobile), l'en-tete de colonne n'est plus visible. */}
+                      <span className="sr-only">Ordre </span>
+                      {String(module.displayOrder).padStart(2, "0")}
+                    </td>
+                    <td className={styles.cellActions}>
                       <div className={styles.rowActions}>
                         <Link
                           href={`/admin/modules/${module.id}`}
@@ -150,6 +178,6 @@ export default function AdminModulesPage() {
           </table>
         </div>
       )}
-    </AppShell>
+    </>
   );
 }

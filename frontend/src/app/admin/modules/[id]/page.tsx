@@ -5,12 +5,11 @@ import { useParams } from "next/navigation";
 import { getAdminModule, type ModuleInput, updateAdminModule } from "@/lib/api";
 import { useAsyncData } from "@/lib/use-async-data";
 
-import { FocusHeading } from "../../../focus-heading";
-import { AppShell } from "../../../parcours/app-shell";
 import { BackLink } from "../../../parcours/back-link";
 import parcoursStyles from "../../../parcours/parcours.module.css";
 import styles from "../../admin.module.css";
 import { ModuleForm } from "../module-form";
+import { ModuleAdminHeader } from "./module-admin-header";
 
 export default function EditModulePage() {
   const { id } = useParams<{ id: string }>();
@@ -21,7 +20,7 @@ export default function EditModulePage() {
   );
 
   return (
-    <AppShell active="admin">
+    <>
       <BackLink href="/admin/modules" label="Retour à la liste admin" />
 
       {error && <p className={parcoursStyles.error}>{error}</p>}
@@ -29,12 +28,14 @@ export default function EditModulePage() {
 
       {moduleDetail && (
         <>
-          <h1 className={parcoursStyles.pageTitle}>Modifier « {moduleDetail.title} »</h1>
-          <FocusHeading />
-          <p className={styles.lede}>Les champs marqués * sont obligatoires.</p>
-          <ModuleForm initial={moduleDetail} onSubmit={(input: ModuleInput) => updateAdminModule(id, input)} />
+          <ModuleAdminHeader moduleId={id} moduleTitle={moduleDetail.title} section="informations" />
+          <section className={styles.card} aria-labelledby="module-form-title">
+            <h2 id="module-form-title">Informations du module</h2>
+            <p className={styles.lede}>Les champs marqués * sont obligatoires.</p>
+            <ModuleForm initial={moduleDetail} onSubmit={(input: ModuleInput) => updateAdminModule(id, input)} />
+          </section>
         </>
       )}
-    </AppShell>
+    </>
   );
 }

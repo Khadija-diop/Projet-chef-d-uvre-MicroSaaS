@@ -3,11 +3,10 @@ import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  type AdminModuleDetail,
+  type AdminModuleResources,
   createAdminResource,
   deleteAdminResource,
-  getAdminModule,
-  getCurrentUser,
+  getAdminModuleResources,
   updateAdminResource,
 } from "@/lib/api";
 
@@ -24,15 +23,14 @@ vi.mock("next/navigation", () => ({
 }));
 
 vi.mock("@/lib/api", () => ({
-  getAdminModule: vi.fn(),
+  getAdminModuleResources: vi.fn(),
   createAdminResource: vi.fn(),
   updateAdminResource: vi.fn(),
   deleteAdminResource: vi.fn(),
-  getCurrentUser: vi.fn(),
   logout: vi.fn(),
 }));
 
-const getAdminModuleMock = vi.mocked(getAdminModule);
+const getAdminModuleMock = vi.mocked(getAdminModuleResources);
 const createAdminResourceMock = vi.mocked(createAdminResource);
 const updateAdminResourceMock = vi.mocked(updateAdminResource);
 const deleteAdminResourceMock = vi.mocked(deleteAdminResource);
@@ -52,22 +50,12 @@ const docLink = {
   displayOrder: 2,
 };
 
-function moduleWith(resources: AdminModuleDetail["resources"]): AdminModuleDetail {
-  return {
-    id: "module-1",
-    title: "Git essentiel",
-    shortDescription: "Les bases de Git",
-    learningObjective: "Savoir versionner son code",
-    displayOrder: 1,
-    publicationStatus: "published",
-    updatedAt: "2026-11-04T10:00:00.000Z",
-    resources,
-  };
+function moduleWith(resources: AdminModuleResources["resources"]): AdminModuleResources {
+  return { module: { id: "module-1", title: "Git essentiel" }, resources };
 }
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.mocked(getCurrentUser).mockResolvedValue({ id: "user-admin", email: "admin@example.com", role: "admin" });
 });
 
 describe("Page ressources d'un module (admin)", () => {
@@ -77,7 +65,7 @@ describe("Page ressources d'un module (admin)", () => {
     render(<AdminModuleResourcesPage />);
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Ressources Git essentiel" }),
+      await screen.findByRole("heading", { level: 1, name: "Git essentiel" }),
     ).toBeInTheDocument();
     expect(screen.getByText("2 ressources associées à ce module.")).toBeInTheDocument();
 

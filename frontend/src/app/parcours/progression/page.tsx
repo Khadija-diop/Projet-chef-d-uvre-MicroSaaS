@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { getProgress, type ProgressOverview } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 
 import { FocusHeading } from "../../focus-heading";
-import { AppShell } from "../app-shell";
 import { ChevronIcon } from "../icons";
 import styles from "../parcours.module.css";
 import { StatusBadge } from "../status-badge";
@@ -21,9 +21,7 @@ export default function ProgressionPage() {
         setOverview(await getProgress());
       } catch (caughtError) {
         setError(
-          caughtError instanceof Error && caughtError.message
-            ? caughtError.message
-            : "Impossible de charger la progression pour le moment.",
+          errorMessage(caughtError, "Impossible de charger la progression pour le moment."),
         );
       }
     }
@@ -34,7 +32,7 @@ export default function ProgressionPage() {
   const todoCount = overview ? overview.totalCount - overview.doneCount - inProgressCount : 0;
 
   return (
-    <AppShell active="progress">
+    <>
       <h1 className={styles.pageTitle}>Votre progression</h1>
       <FocusHeading />
       <p className={styles.pageLede}>Vue d&apos;ensemble de votre avancement sur le parcours.</p>
@@ -86,6 +84,6 @@ export default function ProgressionPage() {
           )}
         </>
       )}
-    </AppShell>
+    </>
   );
 }
