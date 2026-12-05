@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { ApiError, getQuiz, submitQuizAttempt, type QuizAttemptResult } from "@/lib/api";
+import { errorMessage } from "@/lib/error-message";
 import { useAsyncData } from "@/lib/use-async-data";
 
 import homeStyles from "../page.module.css";
@@ -48,7 +49,8 @@ export function QuizSection({ moduleId }: { moduleId: string }) {
       setSubmitError(
         error instanceof ApiError && error.status === 401
           ? "Connecte-toi pour valider ce quiz et enregistrer ton score."
-          : "Impossible d'envoyer tes reponses pour le moment.",
+          : // Ex. 409 quand un admin a modifie le quiz entre-temps : le message de l'API dit quoi faire.
+            errorMessage(error, "Impossible d'envoyer tes reponses pour le moment."),
       );
     } finally {
       setIsSubmitting(false);
