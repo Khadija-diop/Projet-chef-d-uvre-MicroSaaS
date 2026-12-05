@@ -4,11 +4,17 @@ import { asyncHandler } from "../middlewares/asyncHandler.js";
 import type { CreateResourceInput, UpdateResourceInput } from "../schemas/resource.schema.js";
 import {
   addResourceToModule,
+  listModuleResources,
   removeResourceFromModule,
   updateResourceInModule,
 } from "../services/adminResource.service.js";
 
 type ModuleResourceParams = { id: string; resourceId: string };
+
+export const listAdminResources = asyncHandler(async (req: Request, res: Response) => {
+  const { id } = req.params as { id: string };
+  res.json(await listModuleResources(id));
+});
 
 export const createAdminResource = asyncHandler(async (req: Request, res: Response) => {
   const { id } = req.params as { id: string };

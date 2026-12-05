@@ -179,6 +179,20 @@ describe("POST /api/modules/:id/quiz/attempts", () => {
     expect(response.status).toBe(400);
   });
 
+  it("renvoie 409 sans enregistrer de tentative quand le quiz a ete modifie entre-temps", async () => {
+    // Questions remplacees par un admin : l'identifiant envoye par la page n'existe plus.
+    mockedQuizRepo.findQuizByModuleId.mockResolvedValue(fakeQuiz());
+    const agent = await loginAgent();
+
+    const response = await agent
+      .post(`/api/modules/${moduleId}/quiz/attempts`)
+      .send({ answers: [{ questionId: "77777777-7777-4777-8777-777777777777", choiceId: correctChoiceId }] });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error).toMatch(/recharge la page/);
+    expect(mockedQuizRepo.createQuizAttempt).not.toHaveBeenCalled();
+  });
+
   it("renvoie 400 sans enregistrer de tentative quand aucune reponse n'est envoyee", async () => {
     const agent = await loginAgent();
 

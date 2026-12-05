@@ -8,6 +8,15 @@ function linkKey(moduleId: string, resourceId: string) {
   return { moduleId_resourceId: { moduleId, resourceId } };
 }
 
+/** Ressources d'un module (avec leur contenu), dans l'ordre d'affichage : page "Ressources" de l'admin. */
+export function findModuleResources(moduleId: string) {
+  return prisma.moduleResource.findMany({
+    where: { moduleId },
+    orderBy: { displayOrder: "asc" },
+    include: { resource: true },
+  });
+}
+
 export function findModuleResource(moduleId: string, resourceId: string) {
   return prisma.moduleResource.findUnique({
     where: linkKey(moduleId, resourceId),

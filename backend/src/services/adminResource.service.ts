@@ -1,12 +1,13 @@
 import type { Resource } from "@prisma/client";
 
 import { AppError } from "../middlewares/errors.js";
-import { moduleExists } from "../repositories/module.repository.js";
+import { findModuleTitle, moduleExists } from "../repositories/module.repository.js";
 import {
   createResourceInModule,
   detachResourceFromModule,
   findMaxResourceDisplayOrder,
   findModuleResource,
+  findModuleResources,
   updateModuleResource,
 } from "../repositories/resource.repository.js";
 import {
@@ -49,6 +50,16 @@ async function findLinkOrThrow(moduleId: string, resourceId: string) {
     throw new AppError(404, "Ressource introuvable dans ce module");
   }
   return link;
+}
+
+/** Ce qu'affiche la page "Ressources" : le titre du module et ses ressources, en une reponse. */
+export async function listModuleResources(moduleId: string) {
+  const module = await findModuleTitle(moduleId);
+  if (!module) {
+    throw new AppError(404, "Module introuvable");
+  }
+
+  return { module, resources: toResourceViews(await findModuleResources(moduleId)) };
 }
 
 export async function addResourceToModule(moduleId: string, input: CreateResourceInput) {

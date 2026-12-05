@@ -1,13 +1,12 @@
 import type { Exercise, Prisma } from "@prisma/client";
-import argon2 from "argon2";
 import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as exerciseRepository from "../repositories/exercise.repository.js";
 import * as moduleRepository from "../repositories/module.repository.js";
 import * as quizRepository from "../repositories/quiz.repository.js";
-import * as userRepository from "../repositories/user.repository.js";
 import { app } from "../app.js";
+import { loginAs, type SessionAgent } from "../test/auth-helpers.js";
 
 vi.mock("../repositories/exercise.repository.js");
 vi.mock("../repositories/module.repository.js");
@@ -17,25 +16,11 @@ vi.mock("../repositories/user.repository.js");
 const mockedExerciseRepo = vi.mocked(exerciseRepository);
 const mockedModuleRepo = vi.mocked(moduleRepository);
 const mockedQuizRepo = vi.mocked(quizRepository);
-const mockedUserRepo = vi.mocked(userRepository);
 
-type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
 type QuizWithQuestions = Prisma.QuizGetPayload<{ include: { questions: { include: { choices: true } } } }>;
 
 const moduleId = "11111111-1111-4111-8111-111111111111";
 const basePath = `/api/admin/modules/${moduleId}`;
-
-function fakeUser(roleCode: "admin" | "learner", passwordHash: string): UserWithRole {
-  return {
-    id: `user-${roleCode}`,
-    email: `${roleCode}@example.com`,
-    passwordHash,
-    roleId: `role-${roleCode}`,
-    role: { id: `role-${roleCode}`, code: roleCode, libelle: roleCode, description: null },
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-}
 
 const fakeExercise: Exercise = {
   id: "exercise-1",
@@ -75,18 +60,9 @@ const validQuiz = {
   ],
 };
 
-async function loginAs(roleCode: "admin" | "learner") {
-  const passwordHash = await argon2.hash("password123");
-  mockedUserRepo.findUserByEmail.mockResolvedValue(fakeUser(roleCode, passwordHash));
-
-  const agent = request.agent(app);
-  await agent.post("/api/auth/login").send({ email: `${roleCode}@example.com`, password: "password123" });
-  return agent;
-}
-
 // Une session par role pour tout le fichier (limite de 10 connexions par fenetre).
-let adminAgent: Awaited<ReturnType<typeof loginAs>>;
-let learnerAgent: Awaited<ReturnType<typeof loginAs>>;
+let adminAgent: SessionAgent;
+let learnerAgent: SessionAgent;
 
 beforeAll(async () => {
   adminAgent = await loginAs("admin");

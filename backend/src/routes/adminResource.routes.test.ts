@@ -1,12 +1,11 @@
 import { Prisma, type Resource } from "@prisma/client";
-import argon2 from "argon2";
 import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as moduleRepository from "../repositories/module.repository.js";
 import * as resourceRepository from "../repositories/resource.repository.js";
-import * as userRepository from "../repositories/user.repository.js";
 import { app } from "../app.js";
+import { loginAs, type SessionAgent } from "../test/auth-helpers.js";
 
 vi.mock("../repositories/module.repository.js");
 vi.mock("../repositories/resource.repository.js");
@@ -14,26 +13,12 @@ vi.mock("../repositories/user.repository.js");
 
 const mockedModuleRepo = vi.mocked(moduleRepository);
 const mockedResourceRepo = vi.mocked(resourceRepository);
-const mockedUserRepo = vi.mocked(userRepository);
 
-type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
 type ModuleResourceWithResource = Prisma.ModuleResourceGetPayload<{ include: { resource: true } }>;
 
 const moduleId = "11111111-1111-4111-8111-111111111111";
 const resourceId = "22222222-2222-4222-8222-222222222222";
 const basePath = `/api/admin/modules/${moduleId}/resources`;
-
-function fakeUser(roleCode: "admin" | "learner", passwordHash: string): UserWithRole {
-  return {
-    id: `user-${roleCode}`,
-    email: `${roleCode}@example.com`,
-    passwordHash,
-    roleId: `role-${roleCode}`,
-    role: { id: `role-${roleCode}`, code: roleCode, libelle: roleCode, description: null },
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-}
 
 function fakeLink(resource: Partial<Resource> = {}, displayOrder = 1): ModuleResourceWithResource {
   return {
@@ -51,18 +36,9 @@ function fakeLink(resource: Partial<Resource> = {}, displayOrder = 1): ModuleRes
   };
 }
 
-async function loginAs(roleCode: "admin" | "learner") {
-  const passwordHash = await argon2.hash("password123");
-  mockedUserRepo.findUserByEmail.mockResolvedValue(fakeUser(roleCode, passwordHash));
-
-  const agent = request.agent(app);
-  await agent.post("/api/auth/login").send({ email: `${roleCode}@example.com`, password: "password123" });
-  return agent;
-}
-
 // Une session par role pour tout le fichier (limite de 10 connexions par fenetre).
-let adminAgent: Awaited<ReturnType<typeof loginAs>>;
-let learnerAgent: Awaited<ReturnType<typeof loginAs>>;
+let adminAgent: SessionAgent;
+let learnerAgent: SessionAgent;
 
 beforeAll(async () => {
   adminAgent = await loginAs("admin");
@@ -90,6 +66,45 @@ describe("controle d'acces /api/admin/modules/:id/resources", () => {
     expect(mockedResourceRepo.createResourceInModule).not.toHaveBeenCalled();
     expect(mockedResourceRepo.updateModuleResource).not.toHaveBeenCalled();
     expect(mockedResourceRepo.detachResourceFromModule).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/admin/modules/:id/resources", () => {
+  it("renvoie le titre du module et ses ressources avec leur contenu", async () => {
+    mockedModuleRepo.findModuleTitle.mockResolvedValue({ id: moduleId, title: "Git essentiel" });
+    mockedResourceRepo.findModuleResources.mockResolvedValue([fakeLink()]);
+
+    const response = await adminAgent.get(basePath);
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({
+      module: { id: moduleId, title: "Git essentiel" },
+      resources: [
+        {
+          id: resourceId,
+          title: "Documentation Git",
+          content: "https://git-scm.com/doc",
+          resourceType: "link",
+          displayOrder: 1,
+        },
+      ],
+    });
+  });
+
+  it("renvoie 404 si le module n'existe pas", async () => {
+    mockedModuleRepo.findModuleTitle.mockResolvedValue(null);
+
+    const response = await adminAgent.get(basePath);
+
+    expect(response.status).toBe(404);
+    expect(mockedResourceRepo.findModuleResources).not.toHaveBeenCalled();
+  });
+
+  it("renvoie 403 pour un compte apprenant", async () => {
+    const response = await learnerAgent.get(basePath);
+
+    expect(response.status).toBe(403);
+    expect(mockedModuleRepo.findModuleTitle).not.toHaveBeenCalled();
   });
 });
 

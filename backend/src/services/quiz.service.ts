@@ -29,6 +29,13 @@ export async function getQuizForModule(moduleId: string) {
 export async function submitQuizAttempt(moduleId: string, userId: string, answers: AnswerInput[]) {
   const quiz = await findQuizOrThrow(moduleId);
 
+  // Un admin peut remplacer les questions pendant qu'un apprenant repond (nouveaux identifiants) :
+  // des reponses a des questions qui n'existent plus ne doivent pas etre notees 0 en silence.
+  const questionIds = new Set(quiz.questions.map((question) => question.id));
+  if (answers.some((answer) => !questionIds.has(answer.questionId))) {
+    throw new AppError(409, "Le quiz a ete modifie depuis son affichage : recharge la page pour repondre");
+  }
+
   const choiceIdByQuestionId = new Map(answers.map((answer) => [answer.questionId, answer.choiceId]));
 
   let score = 0;

@@ -1,37 +1,18 @@
 import { Prisma, type Module } from "@prisma/client";
-import argon2 from "argon2";
 import request from "supertest";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as moduleRepository from "../repositories/module.repository.js";
-import * as userRepository from "../repositories/user.repository.js";
 import { app } from "../app.js";
+import { loginAs, type SessionAgent } from "../test/auth-helpers.js";
 
 vi.mock("../repositories/module.repository.js");
 vi.mock("../repositories/user.repository.js");
 
 const mockedModuleRepo = vi.mocked(moduleRepository);
-const mockedUserRepo = vi.mocked(userRepository);
-
-type UserWithRole = Prisma.UserGetPayload<{ include: { role: true } }>;
-type ModuleWithResources = Prisma.ModuleGetPayload<{
-  include: { resources: { include: { resource: true } } };
-}>;
 
 const moduleId = "11111111-1111-4111-8111-111111111111";
 const updatedAt = new Date("2026-11-04T10:00:00.000Z");
-
-function fakeUser(roleCode: "admin" | "learner", passwordHash: string): UserWithRole {
-  return {
-    id: `user-${roleCode}`,
-    email: `${roleCode}@example.com`,
-    passwordHash,
-    roleId: `role-${roleCode}`,
-    role: { id: `role-${roleCode}`, code: roleCode, libelle: roleCode, description: null },
-    createdAt: new Date(),
-    updatedAt: new Date(),
-  };
-}
 
 function fakeModule(overrides: Partial<Module> = {}): Module {
   return {
@@ -47,10 +28,6 @@ function fakeModule(overrides: Partial<Module> = {}): Module {
   };
 }
 
-function fakeModuleWithResources(overrides: Partial<Module> = {}): ModuleWithResources {
-  return { ...fakeModule(overrides), resources: [] };
-}
-
 function uniqueViolation(target: string[]) {
   return new Prisma.PrismaClientKnownRequestError("Unique constraint failed", {
     code: "P2002",
@@ -59,19 +36,10 @@ function uniqueViolation(target: string[]) {
   });
 }
 
-async function loginAs(roleCode: "admin" | "learner") {
-  const passwordHash = await argon2.hash("password123");
-  mockedUserRepo.findUserByEmail.mockResolvedValue(fakeUser(roleCode, passwordHash));
-
-  const agent = request.agent(app);
-  await agent.post("/api/auth/login").send({ email: `${roleCode}@example.com`, password: "password123" });
-  return agent;
-}
-
 // La route de login est limitee a 10 tentatives par fenetre : on ouvre une session par role
 // une seule fois pour tout le fichier (le role est lu dans la session, pas en base).
-let adminAgent: Awaited<ReturnType<typeof loginAs>>;
-let learnerAgent: Awaited<ReturnType<typeof loginAs>>;
+let adminAgent: SessionAgent;
+let learnerAgent: SessionAgent;
 
 beforeAll(async () => {
   adminAgent = await loginAs("admin");
@@ -134,14 +102,15 @@ describe("GET /api/admin/modules", () => {
 });
 
 describe("GET /api/admin/modules/:id", () => {
-  it("renvoie un module brouillon avec ses ressources", async () => {
-    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModuleWithResources({ publicationStatus: "draft" }));
+  it("renvoie un module brouillon, sans le contenu de ses ressources", async () => {
+    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModule({ publicationStatus: "draft" }));
     const agent = adminAgent;
 
     const response = await agent.get(`/api/admin/modules/${moduleId}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toMatchObject({ id: moduleId, publicationStatus: "draft", resources: [] });
+    expect(response.body).toMatchObject({ id: moduleId, publicationStatus: "draft" });
+    expect(response.body).not.toHaveProperty("resources");
   });
 
   it("renvoie 404 si le module n'existe pas", async () => {
@@ -167,7 +136,7 @@ describe("POST /api/admin/modules", () => {
   it("cree un brouillon place en fin de parcours par defaut", async () => {
     mockedModuleRepo.findMaxDisplayOrder.mockResolvedValue(3);
     mockedModuleRepo.createModule.mockResolvedValue(
-      fakeModuleWithResources({ title: "Kubernetes", displayOrder: 4, publicationStatus: "draft" }),
+      fakeModule({ title: "Kubernetes", displayOrder: 4, publicationStatus: "draft" }),
     );
     const agent = adminAgent;
 
@@ -229,8 +198,8 @@ describe("POST /api/admin/modules", () => {
 
 describe("PATCH /api/admin/modules/:id", () => {
   it("masque un module publie", async () => {
-    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModuleWithResources());
-    mockedModuleRepo.updateModule.mockResolvedValue(fakeModuleWithResources({ publicationStatus: "hidden" }));
+    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModule());
+    mockedModuleRepo.updateModule.mockResolvedValue(fakeModule({ publicationStatus: "hidden" }));
     const agent = adminAgent;
 
     const response = await agent.patch(`/api/admin/modules/${moduleId}`).send({ publicationStatus: "hidden" });
@@ -241,8 +210,8 @@ describe("PATCH /api/admin/modules/:id", () => {
   });
 
   it("publie un brouillon complet", async () => {
-    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModuleWithResources({ publicationStatus: "draft" }));
-    mockedModuleRepo.updateModule.mockResolvedValue(fakeModuleWithResources());
+    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModule({ publicationStatus: "draft" }));
+    mockedModuleRepo.updateModule.mockResolvedValue(fakeModule());
     const agent = adminAgent;
 
     const response = await agent.patch(`/api/admin/modules/${moduleId}`).send({ publicationStatus: "published" });
@@ -252,7 +221,7 @@ describe("PATCH /api/admin/modules/:id", () => {
 
   it("refuse de publier un brouillon sans objectif pedagogique", async () => {
     mockedModuleRepo.findModuleById.mockResolvedValue(
-      fakeModuleWithResources({ publicationStatus: "draft", learningObjective: "" }),
+      fakeModule({ publicationStatus: "draft", learningObjective: "" }),
     );
     const agent = adminAgent;
 
@@ -264,7 +233,7 @@ describe("PATCH /api/admin/modules/:id", () => {
   });
 
   it("refuse de vider la description d'un module deja publie", async () => {
-    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModuleWithResources());
+    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModule());
     const agent = adminAgent;
 
     const response = await agent.patch(`/api/admin/modules/${moduleId}`).send({ shortDescription: " " });
@@ -302,7 +271,7 @@ describe("PATCH /api/admin/modules/:id", () => {
   });
 
   it("renvoie 409 si l'ordre d'affichage est deja occupe", async () => {
-    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModuleWithResources());
+    mockedModuleRepo.findModuleById.mockResolvedValue(fakeModule());
     mockedModuleRepo.updateModule.mockRejectedValue(uniqueViolation(["display_order"]));
     const agent = adminAgent;
 

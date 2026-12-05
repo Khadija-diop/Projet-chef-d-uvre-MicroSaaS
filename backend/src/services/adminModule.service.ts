@@ -10,7 +10,6 @@ import {
 } from "../repositories/module.repository.js";
 import { uniqueConstraintFields } from "../repositories/prismaClient.js";
 import type { CreateModuleInput, UpdateModuleInput } from "../schemas/module.schema.js";
-import { type ModuleWithResources, toResourceViews } from "./module.service.js";
 
 type ModuleContent = Pick<Module, "title" | "shortDescription" | "learningObjective" | "publicationStatus">;
 
@@ -23,13 +22,6 @@ function toAdminSummary(module: Module) {
     displayOrder: module.displayOrder,
     publicationStatus: module.publicationStatus,
     updatedAt: module.updatedAt,
-  };
-}
-
-function toAdminDetail(module: ModuleWithResources) {
-  return {
-    ...toAdminSummary(module),
-    resources: toResourceViews(module.resources),
   };
 }
 
@@ -74,7 +66,7 @@ export async function getModuleForAdmin(id: string) {
   if (!module) {
     throw new AppError(404, "Module introuvable");
   }
-  return toAdminDetail(module);
+  return toAdminSummary(module);
 }
 
 export async function createModuleAsAdmin(input: CreateModuleInput) {
@@ -84,7 +76,7 @@ export async function createModuleAsAdmin(input: CreateModuleInput) {
 
   try {
     const module = await createModule({ ...input, displayOrder });
-    return toAdminDetail(module);
+    return toAdminSummary(module);
   } catch (error) {
     throw toConflictError(error);
   }
@@ -102,7 +94,7 @@ export async function updateModuleAsAdmin(id: string, input: UpdateModuleInput) 
 
   try {
     const module = await updateModule(id, input);
-    return toAdminDetail(module);
+    return toAdminSummary(module);
   } catch (error) {
     throw toConflictError(error);
   }

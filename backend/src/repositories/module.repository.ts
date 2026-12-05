@@ -31,13 +31,8 @@ export async function publishedModuleExists(id: string) {
 }
 
 // --- Administration : tous statuts de publication confondus ---
-
-const moduleWithResources = {
-  resources: {
-    orderBy: { displayOrder: "asc" },
-    include: { resource: true },
-  },
-} satisfies Prisma.ModuleInclude;
+// Les ecritures et la lecture d'un module ne chargent pas ses ressources : seule la page
+// "Ressources" en a besoin (resource.repository.findModuleResources).
 
 export function findAllModules() {
   return prisma.module.findMany({
@@ -47,7 +42,7 @@ export function findAllModules() {
 }
 
 export function findModuleById(id: string) {
-  return prisma.module.findUnique({ where: { id }, include: moduleWithResources });
+  return prisma.module.findUnique({ where: { id } });
 }
 
 export async function findMaxDisplayOrder() {
@@ -56,11 +51,11 @@ export async function findMaxDisplayOrder() {
 }
 
 export function createModule(data: Prisma.ModuleCreateInput) {
-  return prisma.module.create({ data, include: moduleWithResources });
+  return prisma.module.create({ data });
 }
 
 export function updateModule(id: string, data: Prisma.ModuleUpdateInput) {
-  return prisma.module.update({ where: { id }, data, include: moduleWithResources });
+  return prisma.module.update({ where: { id }, data });
 }
 
 export function findModuleTitle(id: string) {

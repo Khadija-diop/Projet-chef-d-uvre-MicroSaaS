@@ -3,6 +3,7 @@ import { Router } from "express";
 import {
   createAdminResource,
   deleteAdminResource,
+  listAdminResources,
   updateAdminResource,
 } from "../controllers/adminResource.controller.js";
 import { validate } from "../middlewares/validate.js";
@@ -15,9 +16,10 @@ import {
 
 // Monte sous /api/admin/modules/:id/resources : requireAuth + requireAdmin sont appliques
 // par adminRouter. mergeParams donne acces au :id du module parent.
-// La liste des ressources d'un module est deja renvoyee par GET /api/admin/modules/:id.
+// GET renvoie le titre du module et ses ressources (contenu inclus) pour la page "Ressources".
 export const adminResourceRouter = Router({ mergeParams: true });
 
+adminResourceRouter.get("/", validate(moduleIdParamsSchema, "params"), listAdminResources);
 adminResourceRouter.post(
   "/",
   validate(moduleIdParamsSchema, "params"),
