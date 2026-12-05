@@ -102,4 +102,18 @@ describe("QuizSection", () => {
       await screen.findByText("Connecte-toi pour valider ce quiz et enregistrer ton score."),
     ).toBeInTheDocument();
   });
+
+  it("affiche le message de l'API quand le quiz a ete modifie entre-temps (409)", async () => {
+    const message = "Le quiz a ete modifie depuis son affichage : recharge la page pour repondre";
+    getQuizMock.mockResolvedValue(quiz);
+    submitQuizAttemptMock.mockRejectedValue(new ApiError(message, 409));
+    const user = userEvent.setup();
+
+    render(<QuizSection moduleId="module-1" />);
+
+    await user.click(await screen.findByLabelText("ls"));
+    await user.click(screen.getByRole("button", { name: "Valider mes reponses" }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
+  });
 });
